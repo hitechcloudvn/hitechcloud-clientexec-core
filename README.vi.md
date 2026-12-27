@@ -29,7 +29,6 @@ Mã dùng chung của các plugin HiTechCloud cho [ClientExec](https://www.clien
 ## Phát triển
 
 ```bash
-git clone --depth 1 -b v2.0.0 https://github.com/hitechcloudvn/hitechcloud-sdk vendor-src/hitechcloud-sdk
 composer update && vendor/bin/phpunit && vendor/bin/phpstan analyse && vendor/bin/phpcs
 ```
 
