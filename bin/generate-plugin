@@ -1,0 +1,24 @@
+#!/usr/bin/env php
+<?php
+
+// Usage: generate-plugin <group> <out-dir> [version]
+// Server groups → <out-dir>/hitechcloud<group>/PluginHitechcloud<group>.php ; domains → <out-dir>/hitechcloud/PluginHitechcloud.php
+
+declare(strict_types=1);
+
+$titles = ['cloudserver' => 'Cloud Server', 'gpu' => 'Cloud GPU', 'dedicated' => 'Dedicated Server & Colocation', 'storage' => 'Storage & Backup',
+    'hostingemail' => 'Hosting & Email', 'ssl' => 'SSL Certificates', 'dns' => 'DNS Hosting', 'licenses' => 'Software Licenses',
+    'services' => 'Managed & Network Services', 'domains' => 'Domains'];
+[$group, $out] = [$argv[1] ?? '', $argv[2] ?? ''];
+$version = $argv[3] ?? '0.1.0';
+if (!isset($titles[$group]) || $out === '') {
+    fwrite(STDERR, 'usage: generate-plugin <' . implode('|', array_keys($titles)) . "> <out-dir> [version]\n");
+    exit(2);
+}
+$dir = $group === 'domains' ? 'hitechcloud' : 'hitechcloud' . $group;
+$class = 'Plugin' . ucfirst($dir);
+$tpl = (string) file_get_contents(dirname(__DIR__) . '/templates/' . ($group === 'domains' ? 'registrar.php' : 'server.php'));
+$dst = rtrim($out, '/') . '/' . $dir;
+@mkdir($dst, 0755, true);
+file_put_contents($dst . '/' . $class . '.php', strtr($tpl, ['{{CLASS}}' => $class, '{{GROUP}}' => $group, '{{TITLE}}' => $titles[$group], '{{VERSION}}' => $version]));
+echo $dst, "\n";
